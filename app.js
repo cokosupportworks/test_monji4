@@ -452,7 +452,7 @@
           this.templateStore.ready.then(()=>{if(this.currentCategoryTab==='names')this.populateGrid('names');}).catch(()=>{});
         }
         if(globalThis.MonjiLessons)this.lessonLibrary=new MonjiLessons.LessonLibrary({
-          archive:this.archive,currentWord:()=>this.word,
+          archive:this.archive,currentWord:()=>this.word,onCharacter:(word,end)=>this.reading?.palette(word,end),
           canStart:()=>this.orientationReady(),
           onOrientationRequired:button=>this.showOrientationPrompt(button),
           startSequence:words=>this.startSequence(words),

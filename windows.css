@@ -90,14 +90,22 @@ body.vertical-progress .journey{margin-left:50px;width:calc(100% - 50px);}
 #modalRecord .album-stamped-detail>.teacher-stamp-slot{position:absolute;right:8px;bottom:8px;}
 #modalRecord .word-sheet-tile>.teacher-stamp-slot{margin:0;}
 
-/* Reading support is optional and leaves the writing canvas and record format intact. */
-.reading-toolbar{flex:none;max-width:100%;padding:3px 0;}
-.reading-toolbar[hidden]{display:none;}
-.reading-actions,.draft-reading-actions{display:flex;gap:6px;flex-wrap:wrap;}
-.reading-actions>.btn,.draft-reading-actions>.btn{font-size:13px;min-height:36px;padding:5px 10px;white-space:nowrap;}
-#readingStatus{font-size:13px;line-height:1.4;margin:3px 0;color:#47644b;}
-#readingStatus:empty{display:none;}
+/* Reading controls are overlays; neither messages nor playback change document flow. */
+header{position:relative;}
+#btnReadingWhole{position:absolute;left:50%;top:10px;z-index:12;white-space:nowrap;min-height:34px;padding:5px 8px;font-size:13px;}
+#btnReadingWhole[hidden],#btnReadingCurrent[hidden],#btnReadingQuiz,#btnDraftQuiz{display:none!important;}
+.reading-whole-button,.reading-whole-button:hover{background:#f8e59a!important;border-color:#d6bc63!important;color:#394538!important;box-shadow:none;}
+#btnDraftReading{min-height:36px;font-size:13px;padding:5px 10px;white-space:nowrap;}
 #modalSelect .draft-reading-actions{flex:none;margin:6px 0;}
+#btnReadingCurrent{position:absolute;left:calc(var(--car-size)*-.1 + 4px);top:calc(var(--car-size)*-.17 + 4px);z-index:40;width:44px;height:44px;min-height:44px;min-width:44px;padding:8px;display:flex;align-items:center;justify-content:center;background:#fffbed;border:2px solid #b9c9b2;border-radius:50%;color:#344e3b;box-sizing:border-box;touch-action:manipulation;}
+#btnReadingCurrent svg{display:block;width:24px;height:24px;pointer-events:none;}
+.journey.without-train #btnReadingCurrent{top:4px;left:4px;}
+.journey.word-finished #btnReadingCurrent,.journey.moving #btnReadingCurrent,.journey-preparing #btnReadingCurrent{visibility:hidden;}
+.journey[data-mode="fixed"] #btnReadingCurrent{width:clamp(28px,calc(var(--car-size)*.16),44px);height:clamp(28px,calc(var(--car-size)*.16),44px);min-width:28px;min-height:28px;padding:5px;}
+.reading-floating-status{position:fixed;z-index:12000;top:calc(env(safe-area-inset-top) + 64px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(90%,540px);padding:6px 10px;margin:0;box-sizing:border-box;border:1px solid #c6d3bd;border-radius:8px;background:#fffbee;color:#41553e;font-size:13px;line-height:1.4;pointer-events:none;}
+.reading-floating-status:empty{display:none;}
+main{position:relative;}
+@media(orientation:portrait){#btnReadingWhole{left:40%;}}
 .reading-modal{z-index:9000;}
 .reading-modal .modal-head{height:60px;min-height:60px;padding:12px 18px;box-sizing:border-box;gap:10px;}
 .reading-modal .modal-head h2{margin:0;font-size:18px;}
@@ -130,3 +138,24 @@ body.vertical-progress .journey{margin-left:50px;width:calc(100% - 50px);}
 .reading-question-status{min-height:1.6em;}
 .reading-adult-help{justify-content:center;margin-top:14px;}
 .reading-modal .btn:focus-visible{outline:3px solid #397e62;outline-offset:2px;}
+
+/* Audio-editor geometry is stable across recording, preview and error states. */
+.reading-audio-modal{z-index:10000;}
+.reading-audio-wave{position:static!important;display:block;width:100%!important;height:140px!important;max-width:900px;flex:none;border:1px solid #c6d3bb;border-radius:10px;background:#fffdf4;}
+.reading-audio-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.reading-audio-actions input[type="file"]{max-width:100%;}
+.reading-audio-trims{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
+.reading-audio-trims input[type="number"]{min-height:44px;font:inherit;box-sizing:border-box;width:100%;padding:6px 8px;border:1px solid #bdcdb6;border-radius:8px;}
+.reading-audio-trims input[type="range"]{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:100%;height:48px;margin:0;background:transparent;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+.reading-audio-trims input[type="range"]::-webkit-slider-runnable-track{height:8px;border-radius:5px;background:#b8c9b8;}
+.reading-audio-trims input[type="range"]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:40px;height:40px;margin-top:-16px;border:3px solid #fff;border-radius:50%;background:#45684d;}
+.reading-audio-trims input[type="range"]::-moz-range-track{height:8px;background:#b8c9b8;}
+.reading-audio-trims input[type="range"]::-moz-range-thumb{height:36px;width:36px;border:3px solid #fff;border-radius:50%;background:#45684d;}
+.reading-audio-normalize{display:flex;align-items:center;gap:8px;}
+.reading-audio-status{height:4.8em;min-height:4.8em;overflow:auto;}
+.reading-audio-upload>[role="status"]{width:18em;flex:0 0 18em;height:2.8em;overflow:auto;font-size:12px;line-height:1.4;}
+.reading-voice-settings{display:flex;flex-wrap:wrap;gap:8px;align-items:end;}
+.reading-voice-settings p{flex-basis:100%;}
+
+.reading-save-status{height:4.8em;min-height:4.8em;overflow:auto;}
+.reading-voice-settings select{width:360px;max-width:100%;}

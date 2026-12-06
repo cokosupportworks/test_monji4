@@ -161,7 +161,7 @@
    if(letters(next).length>20){this.say('１つの おだいは 20もじまでだよ。');return;}
    this.word.value=next;
    const prefix=norm(before+(sep&&inserted.endsWith(sep)?inserted.slice(0,-1):inserted));
-   this.paletteCaret={value:next,start:prefix.length,end:prefix.length};this.syncDraft();
+   this.paletteCaret={value:next,start:prefix.length,end:prefix.length};this.syncDraft();this.options.onCharacter?.(next,prefix.length);
    try{normalize({word:this.word.value});this.say('');}catch(error){this.say(error.childMessage||'');}
   }
   modifyLast(kind){
@@ -177,7 +177,7 @@
     if(allowed.includes(plain)){const marked=(plain+(kind==='dakuten'?'\u3099':'\u309a')).normalize('NFC');next=last===marked?plain:marked;}
    }
    if(!next){this.say('この もじは かえられないよ。ほかの もじを えらんでね。');return;}
-   chars[chars.length-1]=next;this.word.value=root.MonjiText?.join?root.MonjiText.join(chars):chars.join('');this.syncDraft();this.say('');
+   chars[chars.length-1]=next;this.word.value=root.MonjiText?.join?root.MonjiText.join(chars):chars.join('');this.syncDraft();this.say('');this.options.onCharacter?.(this.word.value,this.word.value.length);
   }
   choose(record){if(this.busy)return;this.lockKeyboard();this.selectedLessonId=record.id;this.updateSelection();this.editingId=null;this.cancel.hidden=true;this.save.textContent='おだいブックにセーブする';this.word.value=record.word;this.label.value='';this.syncDraft();this.say('おだいに いれたよ。たしかめてから「はじめる」を おしてね。');}
   syncDraft(){
