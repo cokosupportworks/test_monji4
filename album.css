@@ -1,0 +1,274 @@
+/* A quiet paper album: all decoration is static, outside the child's ink. */
+#modalRecord {padding:12px;background:rgba(30,49,40,.54);}
+#modalRecord .album-modal {
+  position:relative;width:min(1160px,100%);max-width:1160px;height:min(940px,94dvh);max-height:94dvh;
+  border:1px solid #d5cbb4;border-radius:26px;background:#fbf6e9;box-shadow:0 24px 80px rgba(24,43,32,.24);
+}
+#modalRecord .album-modal::before {
+  content:'';position:absolute;left:10px;top:124px;bottom:24px;width:14px;z-index:2;pointer-events:none;
+  background:radial-gradient(ellipse at center,#fdf9ef 20%,#adbcad 24%,#698373 38%,transparent 42%) center top/14px 46px repeat-y;
+}
+#modalRecord .album-cover-head {flex-shrink:0;padding:18px 28px;background:#faf2dc;border-bottom:2px solid #dfd4b8;gap:16px;}
+#modalRecord .album-title-wrap {display:flex;align-items:center;gap:12px;}
+#modalRecord .album-title-firefly {width:66px;height:66px;object-fit:contain;}
+#modalRecord .album-owner {display:block;font-size:14px;font-weight:500;letter-spacing:.12em;color:#5d7562;margin-bottom:5px;}
+#modalRecord #albumTitle {margin:0;color:#304f40;font-size:30px;font-weight:900;letter-spacing:.08em;line-height:1.4;}
+#modalRecord ruby {ruby-position:over;}
+#modalRecord rt {font-size:12px;font-weight:500;letter-spacing:.06em;color:#5b7160;line-height:1.2;}
+#modalRecord .btn {min-height:48px;padding:11px 18px;border-radius:14px;font-size:16px;font-weight:700;white-space:normal;}
+#modalRecord .album-close {gap:10px;min-width:104px;background:#fffdf7;border-color:#d1d9c5;color:#3f5c48;}
+#modalRecord .album-close span {font-size:25px;font-weight:500;}
+#modalRecord .modal-body {
+  flex:1;min-height:0;padding:22px 28px 28px 40px;gap:20px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;
+  background:linear-gradient(90deg,rgba(203,189,151,.16) 0,rgba(203,189,151,0) 34px),#fbf8ed;
+}
+#modalRecord p {font-size:16px;line-height:1.8;}
+#modalRecord canvas {pointer-events:none;touch-action:pan-y;}
+#modalRecord button,#modalRecord select,#modalRecord summary {touch-action:manipulation;}
+#modalRecord .album-loading,#modalRecord .album-empty {padding:30px 22px;text-align:center;background:#fffdf5;border:2px dashed #d5ddc8;border-radius:20px;color:#536d58;}
+#modalRecord .archive-tabs {gap:8px;flex-shrink:0;border-bottom:2px solid #c6d5bf;padding:0 4px;}
+#modalRecord .archive-tabs .btn {border:0;border-radius:14px 14px 0 0;background:#e9e8d8;color:#52694f;min-height:52px;padding:13px 26px;}
+#modalRecord .archive-tabs [aria-selected="true"] {background:#4a705b;color:#fffdf4;box-shadow:0 3px 0 #4a705b;}
+#modalRecord .album-hero {display:flex;align-items:center;gap:16px;margin-bottom:24px;}
+#modalRecord .album-firefly {width:86px;height:86px;flex:none;}
+#modalRecord .album-hero h3 {font-size:25px;font-weight:900;line-height:1.6;margin:0 0 4px;color:#3e604a;}
+#modalRecord .album-hero p {font-size:16px;color:#60725a;margin:0;}
+#modalRecord .album-collection-count {margin-left:auto;flex:none;padding:10px 14px;background:#eee5c7;color:#786637;border-radius:18px;font-size:14px;}
+#modalRecord .word-book-index {grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px 20px;margin:0 0 16px;}
+#modalRecord .word-book-entry {
+  --tape:#a9c8b0;position:relative;min-height:252px;gap:8px;padding:18px 18px 15px;border:1px solid #e0dbc9;border-radius:7px 7px 18px 7px;
+  background:#fffef9;box-shadow:0 5px 0 #eee6d3,0 9px 18px rgba(70,75,45,.06);color:#304f40;overflow:visible;
+}
+#modalRecord .word-book-entry[data-tone="1"] {--tape:#e6bd9c;}
+#modalRecord .word-book-entry[data-tone="2"] {--tape:#adc7d1;}
+#modalRecord .word-book-entry::before {content:'';position:absolute;top:-8px;left:50%;width:78px;height:18px;transform:translateX(-50%) rotate(-3deg);background:var(--tape);opacity:.88;pointer-events:none;border-left:2px dashed rgba(255,255,255,.65);border-right:2px dashed rgba(255,255,255,.65);}
+#modalRecord .word-book-entry::after {content:'';position:absolute;bottom:0;right:0;width:20px;height:20px;border-radius:4px 0 16px 0;background:linear-gradient(135deg,#f2ead4 49%,#e4dcc6 50%,#fffdf5 70%);pointer-events:none;}
+#modalRecord .word-book-entry:hover {border-color:#9db49c;box-shadow:0 5px 0 #dfe8d8,0 9px 18px rgba(70,75,45,.08);}
+#modalRecord .word-book-entry:active {box-shadow:0 3px 0 #dfe8d8;}
+#modalRecord .album-cover-preview {display:flex;align-items:center;justify-content:center;gap:3px;width:100%;height:112px;padding:10px 6px;margin-bottom:8px;border-radius:6px;background:repeating-linear-gradient(0deg,transparent 0,transparent 27px,#e5ecdf 28px,#e5ecdf 29px),#fafcf4;}
+#modalRecord canvas.album-cover-canvas {position:static;flex:1 1 0;width:100%;max-width:70px;min-width:0;height:auto;aspect-ratio:1;background:transparent;}
+#modalRecord canvas.album-blank-preview {outline:1px dashed #d9e0d0;outline-offset:-6px;}
+#modalRecord .album-cover-more {font-size:18px;color:#6e8669;}
+#modalRecord .album-cover-stamp {position:absolute;right:24px;top:112px;padding:4px 10px;border-radius:20px;background:#f7e7b0;border:1px solid #e6d18d;color:#7a6130;font-size:12px;font-weight:700;}
+#modalRecord .word-book-entry strong {font-size:23px;line-height:1.45;letter-spacing:.04em;font-weight:700;}
+#modalRecord .album-cover-meta {font-size:14px;color:#596e50;}
+#modalRecord .album-cover-date {font-size:12px;color:#596e50;}
+#modalRecord .album-more {display:block;margin:14px auto 0;min-width:150px;background:#f4edda;color:#4f6951;border-color:#ded5ba;}
+#modalRecord .album-empty {margin-top:12px;}
+#modalRecord .album-back {background:#fffdf7;border-color:#d9dec9;color:#4a6652;}
+#modalRecord #archiveWordPage .album-word-heading {font-size:32px;text-align:center;letter-spacing:.12em;margin:20px 0;color:#34523e;}
+#modalRecord .word-attempts {display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 20px;font-size:16px;color:#546b50;}
+#modalRecord .album-date-select {font:inherit;font-size:16px;color:#405c45;border:1px solid #c8d4bd;border-radius:12px;background:#fffdf6;padding:12px 36px 12px 14px;max-width:100%;min-width:0;min-height:48px;}
+#modalRecord .word-attempt-status {display:table;margin:0 auto 20px;padding:8px 18px;background:#f5e4a6;color:#735d29;border-radius:4px 14px 14px 14px;font-size:17px;font-weight:700;}
+#modalRecord .word-sheet {position:relative;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:16px;padding:24px;border:1px solid #dedbc8;border-radius:18px;background:repeating-linear-gradient(0deg,transparent 0,transparent 35px,#edf0e5 36px,#edf0e5 37px),#fffef8;box-shadow:0 5px 0 #ede7d6;}
+#modalRecord .word-sheet[data-direction="vertical"] {grid-template-columns:none;grid-auto-columns:minmax(0,136px);}
+#modalRecord .word-sheet-tile {max-width:230px;justify-self:center;border:0;border-radius:12px;background:rgba(255,254,248,.94);padding:8px;width:100%;color:#5c755c;}
+#modalRecord .word-sheet-tile:hover:not(:disabled) {outline:2px solid #afc6a0;outline-offset:2px;}
+#modalRecord .word-sheet-tile>span {font-size:14px;margin-top:5px;}
+#modalRecord .word-sheet-tile.missing-record {border:1px dashed #d5dfc7;background:rgba(244,246,234,.75);}
+#modalRecord .word-sheet-tile .word-empty {font-size:15px;color:#617458;}
+#modalRecord .word-replay-controls {justify-content:center;gap:12px;margin-top:24px;}
+#modalRecord .btn-primary {background:#4a705b;border-color:#4a705b;color:#fffef7;box-shadow:0 3px 0 #345340;}
+#modalRecord .word-book-hint {font-size:14px;text-align:center;color:#68795e;margin-top:18px;}
+#modalRecord .word-legacy {border-top:1px dashed #cdd7bc;margin-top:26px;padding-top:16px;}
+#modalRecord .word-legacy summary {font-size:16px;color:#536e52;cursor:pointer;min-height:40px;}
+#modalRecord .word-legacy p {font-size:15px;}
+#modalRecord .album-grownup {border-top:1px dashed #d7d7c2;padding-top:14px;color:#65735d;margin-top:10px;}
+#modalRecord .album-grownup summary {font-size:14px;cursor:pointer;min-height:32px;}
+#modalRecord .album-grownup p {font-size:14px;margin:8px 0 12px;}
+#modalRecord .album-grownup .btn {font-size:14px;}
+#modalRecord #archiveCharPage {display:grid;grid-template-columns:minmax(220px,290px) minmax(0,1fr);gap:20px;align-items:start;}
+#modalRecord .archive-list {display:grid;grid-template-columns:1fr;gap:10px;max-height:min(580px,65dvh);overflow-y:auto;padding:5px;touch-action:pan-y;}
+#modalRecord .archive-letter-card {font:inherit;display:flex;align-items:center;gap:12px;padding:10px;text-align:left;border:1px solid #dce2cd;border-radius:14px;background:#fffdf5;color:#3b5d47;cursor:pointer;min-width:0;}
+#modalRecord .archive-letter-card[aria-pressed="true"] {border:2px solid #72966f;background:#edf3df;box-shadow:0 2px 0 #dce7d0;}
+#modalRecord canvas.album-letter-thumb {position:static;width:64px;height:64px;flex:none;border-radius:7px;background:#fafcf4;}
+#modalRecord .album-letter-info {min-width:0;display:flex;flex-direction:column;gap:4px;}
+#modalRecord .album-letter-info strong {font-size:23px;font-weight:700;}
+#modalRecord .album-letter-info>span {font-size:13px;color:#596e50;overflow-wrap:anywhere;}
+#modalRecord .archive-detail {display:flex;flex-direction:column;align-items:center;gap:16px;border:1px solid #dedbc8;background:#fffef8;border-radius:18px;padding:22px;box-shadow:0 5px 0 #ede7d6;}
+#modalRecord .album-piece-title {width:100%;display:flex;align-items:center;justify-content:center;gap:10px 16px;flex-wrap:wrap;}
+#modalRecord .album-piece-title h3 {font-size:34px;color:#375a43;margin:0;}
+#modalRecord .album-piece-title>span {font-size:13px;color:#63785c;}
+#modalRecord .album-piece-title .album-piece-badge {border-radius:14px;padding:6px 10px;background:#f5e5b1;color:#785f2d;font-size:13px;}
+#modalRecord .album-piece-context {font-size:15px;text-align:center;color:#65745e;}
+#modalRecord .archive-canvas {width:min(100%,460px);border:1px solid #dde5d2;border-radius:12px;background:linear-gradient(transparent calc(50% - .5px),#edf1e6 50%,transparent calc(50% + .5px)),linear-gradient(90deg,transparent calc(50% - .5px),#edf1e6 50%,transparent calc(50% + .5px)),#fffef8;}
+#modalRecord .album-piece-controls {display:flex;justify-content:center;gap:10px;flex-wrap:wrap;}
+#modalRecord .album-piece-controls [aria-pressed="true"] {background:#f7e4a5;border-color:#d9ba69;color:#745827;}
+#modalRecord .album-inline-status {font-size:15px;text-align:center;color:#4a705b;}
+#modalRecord .album-inline-status[data-kind="error"] {color:#8e4d35;}
+#modalRecord .album-inline-status:empty {display:none;}
+#modalRecord button:focus-visible,#modalRecord select:focus-visible {outline:3px solid #41654e;outline-offset:3px;}
+@media(max-width:700px){
+ #modalRecord {padding:7px;}
+ #modalRecord .album-modal {height:96dvh;max-height:96dvh;border-radius:19px;}
+ #modalRecord .album-cover-head {padding:14px 16px;gap:8px;}
+ #modalRecord .album-title-firefly {width:47px;height:47px;}
+ #modalRecord .album-title-wrap {gap:6px;}
+ #modalRecord .album-owner {font-size:12px;}
+ #modalRecord #albumTitle {font-size:25px;}
+ #modalRecord .album-close {min-width:88px;padding:10px 12px;font-size:15px;}
+ #modalRecord .album-modal::before {left:4px;width:10px;top:114px;background-size:10px 42px;}
+ #modalRecord .modal-body {padding:18px 14px 22px 23px;gap:18px;}
+ #modalRecord .archive-tabs .btn {flex:1;padding:12px 10px;font-size:16px;}
+ #modalRecord .album-hero {gap:10px;flex-wrap:wrap;}
+ #modalRecord .album-firefly {width:58px;height:58px;}
+ #modalRecord .album-hero>div {flex:1;}
+ #modalRecord .album-hero h3 {font-size:21px;}
+ #modalRecord .album-hero p {font-size:15px;}
+ #modalRecord .album-collection-count {margin-left:68px;font-size:13px;padding:7px 11px;}
+ #modalRecord .word-book-index {grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px 16px;}
+ #modalRecord .word-attempts {align-items:stretch;flex-direction:column;gap:8px;}
+ #modalRecord .album-date-select {width:100%;}
+ #modalRecord .word-sheet {padding:14px;gap:10px;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));}
+ #modalRecord .word-sheet[data-direction="vertical"] {grid-template-columns:none;grid-auto-columns:minmax(0,110px);}
+ #modalRecord .word-attempt-status {font-size:16px;}
+ #modalRecord #archiveCharPage {grid-template-columns:1fr;}
+ #modalRecord .archive-list {grid-template-columns:repeat(2,minmax(0,1fr));max-height:230px;gap:7px;}
+ #modalRecord .archive-letter-card {gap:7px;padding:7px;}
+ #modalRecord canvas.album-letter-thumb {width:43px;height:43px;}
+ #modalRecord .album-letter-info strong {font-size:21px;}
+ #modalRecord .album-letter-info>span {font-size:12px;}
+ #modalRecord .archive-detail {padding:16px 12px;}
+ #modalRecord .album-piece-controls .btn {width:100%;}
+}
+@media(max-width:400px){
+ #modalRecord .word-book-index {grid-template-columns:1fr;}
+ #modalRecord .album-title-firefly {display:none;}
+ #modalRecord .album-close {min-width:82px;}
+ #modalRecord .archive-list {grid-template-columns:1fr;max-height:210px;}
+}
+
+/* Discreet, always visible teacher annotations, outside the handwriting. */
+#modalRecord .teacher-metadata {width:100%;margin:8px 0;padding:8px 10px;border:1px dashed #ccd0be;border-radius:8px;background:#f1f0e5;color:#5d6658;font-size:11px;line-height:1.7;text-align:left;overflow-wrap:anywhere;}
+#modalRecord .teacher-condition-title {display:block;font-size:10.5px;font-weight:500;margin-bottom:3px;color:#707866;}
+#modalRecord .teacher-condition-row {font-size:11px;font-weight:400;line-height:1.7;}
+
+/* Keep the child's replay actions above the ink, including while browsing a long page. */
+#modalRecord .album-cover-head {padding:8px 18px;gap:10px;}
+#modalRecord .album-title-firefly {width:44px;height:44px;}
+#modalRecord .album-owner {font-size:11px;margin-bottom:0;}
+#modalRecord #albumTitle {font-size:24px;line-height:1.15;}
+#modalRecord .album-close {min-height:42px;padding:7px 14px;}
+#modalRecord .album-modal::before {top:84px;}
+#modalRecord .modal-body {padding:10px 18px 18px 32px;gap:10px;}
+#modalRecord .archive-tabs .btn {min-height:42px;padding:8px 20px;}
+#modalRecord .album-hero {margin-bottom:14px;gap:10px;}
+#modalRecord .album-firefly {width:56px;height:56px;}
+#modalRecord .album-hero h3 {font-size:21px;line-height:1.3;}
+#modalRecord .album-word-heading-bar {display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;margin-bottom:8px;}
+#modalRecord #archiveWordPage .album-word-heading {font-size:26px;line-height:1.25;letter-spacing:.04em;text-align:left;margin:0;min-width:0;overflow-wrap:anywhere;}
+#modalRecord .album-back {min-height:42px;padding:8px 12px;flex:none;}
+#modalRecord .word-attempts {justify-content:flex-start;flex-direction:row;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:0 0 6px;}
+#modalRecord .album-date-select {min-height:40px;padding:6px 28px 6px 10px;width:auto;}
+#modalRecord .word-attempt-status {margin:6px 0;padding:3px 10px;font-size:14px;line-height:1.5;}
+#modalRecord .word-replay-controls,
+#modalRecord .album-piece-controls {position:sticky;top:0;z-index:4;justify-content:flex-start;align-self:stretch;flex-shrink:0;gap:6px;margin:0;padding:6px 0 8px;background:#fbf8ed;border-bottom:1px solid #d9decc;}
+#modalRecord .word-replay-controls .btn,
+#modalRecord .album-piece-controls .btn {min-height:44px;padding:8px 12px;font-size:16px;white-space:nowrap;width:auto;}
+#modalRecord .word-sheet {grid-template-columns:repeat(auto-fit,minmax(100px,200px));justify-content:center;gap:10px;padding:12px;}
+#modalRecord .word-sheet[data-direction="vertical"] {grid-template-columns:none;grid-auto-columns:minmax(0,136px);}
+#modalRecord .word-sheet-tile {max-width:200px;padding:5px;}
+#modalRecord .word-book-hint {font-size:13px;line-height:1.5;margin:8px 0;}
+#modalRecord .archive-detail {gap:8px;padding:0 12px 12px;align-items:center;flex-wrap:nowrap;}
+#modalRecord .archive-detail .album-piece-controls {background:#fffef8;}
+#modalRecord .album-piece-title {justify-content:flex-start;gap:6px 12px;}
+#modalRecord .album-piece-title h3 {font-size:28px;}
+#modalRecord .album-piece-context {margin:0;font-size:13px;line-height:1.5;text-align:left;}
+#modalRecord .archive-canvas {width:min(100%,360px,max(120px,calc(100dvh - 310px)));}
+#modalRecord .teacher-metadata {margin:4px 0;}
+#modalRecord .album-grownup {margin-top:4px;padding-top:8px;}
+@media(max-width:700px){
+ #modalRecord .album-cover-head {padding:8px 12px;}
+ #modalRecord .album-title-firefly {width:38px;height:38px;}
+ #modalRecord #albumTitle {font-size:22px;}
+ #modalRecord .modal-body {padding:8px 10px 14px 20px;gap:8px;}
+ #modalRecord .archive-tabs .btn {padding:8px 10px;}
+ #modalRecord .archive-list {max-height:150px;grid-template-columns:repeat(2,minmax(0,1fr));}
+ #modalRecord .archive-detail {padding:0 8px 8px;}
+ #modalRecord .word-replay-controls .btn,
+ #modalRecord .album-piece-controls .btn {font-size:14px;padding:8px;}
+ #modalRecord .word-sheet {grid-template-columns:repeat(auto-fit,minmax(90px,160px));padding:8px;}
+ #modalRecord .word-book-index {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+
+/* Checkboxes are siblings of card buttons, never nested interactive controls. */
+#modalRecord .archive-select-card {position:relative;min-width:0;}
+#modalRecord .archive-select-card>.word-book-entry {width:100%;height:100%;}
+#modalRecord .archive-select-card>.archive-letter-card {width:100%;}
+#modalRecord .archive-delete-checkbox {position:absolute;right:8px;top:8px;width:26px;height:26px;margin:0;z-index:3;accent-color:#4a705b;cursor:pointer;}
+#modalRecord .archive-bulk-bar {position:sticky;top:0;z-index:6;display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:8px;background:#faf2dc;border:1px solid #d5cbb4;border-radius:10px;flex-shrink:0;}
+#modalRecord .archive-bulk-bar .btn {min-height:44px;padding:8px 16px;}
+#modalRecord .archive-selecting .archive-select-card>button {padding-right:42px;}
+#modalRecord .archive-selecting .archive-select-card:has(input:checked)>button {outline:3px solid #4a705b;outline-offset:-3px;background:#edf3df;}
+#modalRecord .archive-selecting #archiveCharPage {grid-template-columns:1fr;}
+#modalRecord .archive-selecting .archive-list {grid-template-columns:repeat(auto-fit,minmax(145px,1fr));max-height:none;}
+#modalRecord .archive-selecting .archive-detail {display:none;}
+
+#modalRecord #archiveCharPage.archive-history-mode {grid-template-columns:1fr;}
+#modalRecord .album-character-history {min-width:0;}
+#modalRecord .album-history-tools {display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:8px 0 16px;}
+#modalRecord .album-history-tools label {display:flex;align-items:center;flex-wrap:wrap;gap:8px;}
+#modalRecord .album-history-card {min-height:0;}
+#modalRecord .album-history-card .album-history-date {font-size:15px;letter-spacing:0;line-height:1.5;}
+#modalRecord .album-history-list {grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;}
+@media(max-width:700px){#modalRecord .album-history-list {grid-template-columns:repeat(2,minmax(0,1fr));}#modalRecord .album-history-card .album-history-date {font-size:12px;}}
+
+/* Supplied transparent PNG stamps, placed at the paper edges shown in the reference. */
+#modalRecord .album-stamped-letter {display:block;position:relative;flex:1 1 0;max-width:70px;min-width:0;}
+#modalRecord .album-stamped-letter:has(.album-letter-thumb) {width:64px;flex:none;max-width:none;}
+#modalRecord .teacher-stamp-slot {display:flex;justify-content:flex-end;align-items:center;gap:2px;min-width:0;}
+#modalRecord img.teacher-stamp {display:block;position:static;flex:0 1 auto;width:84px;height:84px;min-width:0;object-fit:contain;border:0;outline:0;border-radius:0;padding:0;margin:0;background:none;transform:none;pointer-events:none;}
+#modalRecord.archive-stamps-hidden .teacher-stamp-slot {display:none;}
+#modalRecord .word-book-entry>.teacher-stamp-slot {position:absolute;right:10px;top:88px;width:calc(100% - 24px);height:42px;pointer-events:none;}
+#modalRecord .word-book-entry>.teacher-stamp-slot img {width:42px;height:42px;}
+#modalRecord .archive-letter-card {position:relative;}
+#modalRecord .archive-letter-card>.teacher-stamp-slot {position:absolute;right:5px;top:5px;width:36px;height:36px;}
+#modalRecord .archive-letter-card>.teacher-stamp-slot img {width:36px;height:36px;}
+#modalRecord .album-stamped-detail {position:relative;width:min(100%,360px,max(120px,calc(100dvh - 310px)));}
+#modalRecord .album-stamped-detail .archive-canvas {display:block;width:100%;}
+#modalRecord .album-stamped-detail>.teacher-stamp-slot {position:absolute;right:0;bottom:8px;width:84px;height:84px;}
+#modalRecord .word-sheet>.teacher-stamp-slot {position:absolute;right:10px;bottom:8px;height:84px;width:calc(100% - 20px);}
+#modalRecord .word-sheet-tile {position:relative;}
+#modalRecord .word-sheet-tile>.teacher-stamp-slot {position:absolute;right:5px;bottom:5px;width:44px;height:44px;}
+#modalRecord .word-sheet-tile>.teacher-stamp-slot img {width:44px;height:44px;}
+#modalRecord .teacher-stamp-editor {display:block;box-sizing:border-box;width:100%;padding:10px;}
+#modalRecord .teacher-stamp-editor summary {cursor:pointer;font-size:14px;margin-bottom:8px;}
+#modalRecord .teacher-stamp-editor select {max-width:100%;margin-right:8px;}
+#modalRecord .teacher-stamp-editor [role="status"] {display:block;margin-top:6px;}
+#modalRecord .teacher-stamp-preview {display:inline-block;vertical-align:middle;width:80px;height:80px;object-fit:contain;}
+#modalRecord #btnToggleArchiveStamps {margin-left:auto;border:1px solid #c6d5bf;border-radius:10px;font-size:14px;white-space:nowrap;}
+#modalRecord .album-adult-actions {display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+#modalRecord .album-adult-actions>.btn {width:auto;max-width:100%;min-height:44px;flex:0 1 auto;padding:8px 12px;font-size:14px;}
+#modalRecord .album-grownup>.archive-bulk-bar {position:static;margin-top:6px;padding:6px;}
+#modalRecord .archive-selecting .album-grownup {position:sticky;top:0;z-index:6;padding:8px;background:#fbf8ed;border:1px solid #d7d7c2;border-radius:10px;}
+#modalRecord .archive-selecting .album-grownup>p,
+#modalRecord .archive-selecting .album-grownup>.album-adult-actions {display:none;}
+@media(max-width:700px){
+ #modalRecord .album-stamped-letter:has(.album-letter-thumb) {width:43px;}
+ #modalRecord #btnToggleArchiveStamps {flex:0 0 auto;}
+}
+
+
+@media(max-width:700px){
+ #modalRecord .word-book-entry>.teacher-stamp-slot {top:80px;}
+ #modalRecord .album-stamped-detail>.teacher-stamp-slot {position:absolute;right:8px;bottom:8px;width:72px;height:72px;}
+ #modalRecord .album-stamped-detail>.teacher-stamp-slot img {width:72px;height:72px;}
+}
+
+/* Constrain the initial list before any card is selected or fonts finish loading. */
+#modalRecord #archiveCharPage {min-width:0;}
+#modalRecord .archive-list {box-sizing:border-box;width:100%;min-width:0;max-width:100%;grid-template-columns:minmax(0,1fr);overflow-x:hidden;scrollbar-gutter:stable;}
+#modalRecord .archive-list>.archive-select-card {box-sizing:border-box;width:100%;min-width:0;max-width:100%;}
+#modalRecord .archive-list .archive-letter-card {box-sizing:border-box;width:100%;min-width:0;max-width:100%;border-width:2px;}
+#modalRecord .album-letter-info {flex:1 1 0;min-width:0;}
+#modalRecord .album-letter-info>span {white-space:normal;overflow-wrap:anywhere;}
+/* The paper uses RTL columns for vertical words, but stamp strips always run LTR. */
+#modalRecord .teacher-stamp-slot {direction:ltr;}
+#modalRecord .word-sheet>.teacher-stamp-slot {left:auto;right:10px;justify-content:flex-end;}
+#modalRecord .word-sheet[data-direction="vertical"] {grid-auto-columns:minmax(0,184px);}
+#modalRecord .word-sheet[data-direction="vertical"] .word-sheet-tile {max-width:none;padding:5px;}
+#modalRecord .word-sheet[data-direction="vertical"] .word-sheet-tile>.teacher-stamp-slot {position:absolute;right:5px;top:calc(50% - 22px);width:44px;height:44px;}
+@media(max-width:700px){
+ #modalRecord .archive-list {grid-template-columns:repeat(2,minmax(0,1fr));}
+ #modalRecord .word-sheet[data-direction="vertical"] {grid-auto-columns:minmax(0,158px);}
+}
