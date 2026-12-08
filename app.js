@@ -6,7 +6,7 @@
     class Sound {
       constructor() { this.ctx = null; this.on = true; }
       retire(){
-        this.stopScene();this.stopFeedback?.();this.stopFeedback=null;this.releaseBalance?.();this.releaseBalance=null;this.output=null;
+        this.stopScene();this.stopButton?.();this.stopButton=null;this.stopFeedback?.();this.stopFeedback=null;this.releaseBalance?.();this.releaseBalance=null;this.output=null;
         const ctx=this.ctx;this.ctx=null;this.noiseBuffer=null;this.airBuffer=null;this.railNoiseBuffer=null;this.ready=null;
         try{Promise.resolve(ctx?.close?.()).catch(()=>{});}catch{}
       }
@@ -26,21 +26,20 @@
         const run=()=>{if(this.on&&this.ctx===ctx&&(!ctx.state||ctx.state==='running')&&active())play(ctx);};
         if(!ctx.state||ctx.state==='running')run();else Promise.resolve(this.ready).then(run).catch(error=>{this.lastError=error;});
       }
-      success() {
-        if(!this.on)return;this.init();const requested=performance.now();
-        this.whenReady(ctx=>{
-          try{
-            const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();
-            o.type='sine';o.frequency.setValueAtTime(988,t);
-            g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.12,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+.115);
-            o.connect(g);g.connect(this.output||ctx.destination);o.start(t);o.stop(t+.12);
-            this.stopFeedback=()=>{try{o.stop();}catch(e){}};
-            o.onended=()=>{o.disconnect?.();g.disconnect?.();};
-          }catch(error){this.lastError=error;}
-        },()=>performance.now()-requested<400);
+      // SFX Vibe Forge Studio (© 2026 ココサポートワークス).
+      // Exponential ramps require a positive target, so 0 is represented by 0.0001.
+      preset(kind,slot){
+        const feedback=slot==='stopFeedback';if(!feedback)this[slot]?.();if(!this.on)return;this.init();const requested=performance.now(),sources=[],nodes=[];let active=true,remaining=0;
+        const stop=()=>{if(!active)return;active=false;for(const source of sources)try{source.stop();}catch{}for(const node of nodes)node.disconnect?.();if(feedback)this.feedbackStops?.delete(stop);else if(this[slot]===stop)this[slot]=null;};if(feedback){this.feedbackStops||=new Set();this.feedbackStops.add(stop);this.stopFeedback=()=>{for(const end of [...this.feedbackStops])end();};}else this[slot]=stop;
+        const spec=kind==='correct'?{wave:'sine',volume:.60,attack:.003,decay:.353,duration:.503,from:659,to:659,glide:.100,voices:[[1,0],[1.2599,.110]]}:kind==='cancel'?{wave:'triangle',volume:.38,attack:.002,decay:.092,duration:.122,from:450,to:210,glide:.080,voices:[[1,0],[.7492,.060]]}:{wave:'sine',volume:.50,attack:.003,decay:.133,duration:.163,from:380,to:540,glide:.060,voices:[[1,0],[2,.020]]};
+        this.whenReady(ctx=>{try{const now=ctx.currentTime,main=ctx.createGain();nodes.push(main);main.gain.setValueAtTime(spec.volume,now);main.connect(this.output||ctx.destination);remaining=spec.voices.length;
+          for(const [factor,offset]of spec.voices){const t=now+offset,gain=ctx.createGain(),src=ctx.createOscillator();nodes.push(gain,src);sources.push(src);gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(1,t+spec.attack);gain.gain.exponentialRampToValueAtTime(.0001,t+spec.decay);gain.gain.exponentialRampToValueAtTime(.0001,t+spec.duration);src.type=spec.wave;src.frequency.setValueAtTime(spec.from*factor,t);if(kind==='correct')src.frequency.linearRampToValueAtTime(spec.to*factor,t+spec.glide);else src.frequency.exponentialRampToValueAtTime(spec.to*factor,t+spec.glide);src.connect(gain);gain.connect(main);src.onended=()=>{if(--remaining===0)stop();};src.start(t);src.stop(t+spec.duration+.05);}
+        }catch(error){this.lastError=error;stop();}},()=>active&&performance.now()-requested<400);return stop;
       }
-      inputTick(){return this.railwayEffect('stopInput',.055,({now,tone})=>tone('triangle',820,460,now,.05,.045));}
-      repeatRoll(duration=1.35){return this.railwayEffect('stopRepeatRoll',duration,({now,tone})=>{tone('triangle',140,70,now,.09,.045);if(duration>.4){tone('triangle',150,85,now+.28,.09,.035);tone('sine',880,880,now+duration-.2,.16,.045);}});}
+      success(){return this.preset('correct','stopFeedback');}
+      decision(){return this.preset('decision','stopButton');}
+      cancelButton(){return this.preset('cancel','stopButton');}
+      repeatRoll(duration=1.2){return this.railwayEffect('stopRepeatRoll',duration,({now,master,filter,tone})=>{const f=filter('lowpass',900,.7);if(f)f.connect(master);tone('triangle',190,130,now,duration,.035,f||master);for(let i=0;i<6;i++)tone('triangle',320,110,now+i*.18,.075,.027,f||master);});}
       fail() {
         if (!this.on) return; this.init(); if (!this.ctx) return;
         try {
@@ -51,7 +50,7 @@
         } catch(e){}
       }
       stopScene(keepTrain=false){
-        for(const slot of ['stopTrain','stopAir','stopDoor','stopBell','stopChime','stopInput','stopRepeatRoll']){if(keepTrain&&slot==='stopTrain')continue;this[slot]?.();this[slot]=null;}
+        for(const slot of ['stopTrain','stopAir','stopDoor','stopBell','stopChime','stopRepeatRoll']){if(keepTrain&&slot==='stopTrain')continue;this[slot]?.();this[slot]=null;}
       }
       // Every scene uses the existing gesture-unlocked context and owns all its sources.
       railwayEffect(slot,duration,build){
@@ -161,9 +160,10 @@
         });
       }
       approach(){
-        return this.railwayEffect('stopChime',1.68,({now,master,filter,tone})=>{
-          const f=filter('bandpass',1100,1.2);if(f)f.connect(master);
-          [659.25,523.25,659.25,523.25].forEach((hz,i)=>tone('sine',hz,hz,now+i*.36,.6,.13,f||master));
+        return this.railwayEffect('stopChime',1.55,({now,master,filter,tone})=>{
+          const f=filter('lowpass',2400,.7);if(f)f.connect(master);
+          const notes=[[659.25,0,.2],[783.99,.14,.2],[1046.5,.28,.28],[987.77,.49,.2],[783.99,.63,.2],[880,.77,.28],[783.99,.98,.2],[1046.5,1.12,.36]];
+          for(const [hz,at,length]of notes){tone('sine',hz,hz,now+at,length,.095,f||master);tone('sine',hz*2,hz*2,now+at,.08,.018,f||master);}
         });
       }
       bell(){
@@ -221,16 +221,17 @@
       cancel(){this.generation++;if(this.current){try{this.current.stop();}catch{}this.current=null;}}
       play(kind,onStarted){
         this.cancel();if(!this.enabled||!sound.on||!this.paths[kind])return;
-        this.kind=kind;sound.init();this.unlock();const token=this.generation,ctx=sound.ctx,pending=this.buffers.get(kind),requested=performance.now();if(!pending)return;
+        this.kind=kind;sound.init();this.unlock();const token=this.generation,ctx=sound.ctx,pending=this.buffers.get(kind),requested=performance.now();if(!pending)return;globalThis.MonjiButtonAudio?.silence();
         const active=()=>token===this.generation&&this.enabled&&sound.on&&!document.hidden&&performance.now()-requested<4000;
         pending.then(buffer=>{if(!active()||sound.ctx!==ctx)return;sound.whenReady(()=>{
           if(!active())return;
-          try{const source=ctx.createBufferSource();source.buffer=buffer;const release=globalThis.MonjiAudioBalance?MonjiAudioBalance.connect(source,ctx,'file'):(source.connect(ctx.destination),()=>{});this.current=source;source.onended=()=>{release();source.disconnect?.();if(this.current===source)this.current=null;};source.start();onStarted?.();}
+          try{const source=ctx.createBufferSource();source.buffer=buffer;const release=globalThis.MonjiAudioBalance?MonjiAudioBalance.connect(source,ctx,'file'):(source.connect(ctx.destination),()=>{});this.current=source;globalThis.MonjiButtonAudio?.silence();source.onended=()=>{release();source.disconnect?.();if(this.current===source)this.current=null;};source.start();onStarted?.();}
           catch(error){this.lastError=error;}
         },active);}).catch(error=>{this.lastError=error;});
       }
     }
     const speech = new RecordedVoice();
+    globalThis.MonjiButtonAudio?.install(sound,()=>!!speech.current||!!window.app?.reading?.player.cancel||!!window.app?.reading?.audioEditor?.previewAudio);
 
     // 2. Preset Lists
     const PRESETS = {
@@ -455,7 +456,7 @@
           this.templateStore.ready.then(()=>{if(this.currentCategoryTab==='names')this.populateGrid('names');}).catch(()=>{});
         }
         if(globalThis.MonjiLessons)this.lessonLibrary=new MonjiLessons.LessonLibrary({
-          archive:this.archive,currentWord:()=>this.word,onCharacter:(word,end)=>{const ch=(globalThis.MonjiText?.split||Array.from)(word.slice(0,end)).at(-1);if(ch&&(/\p{Script=Han}/u.test(ch)||globalThis.MonjiPrivateFont?.isPrivate(ch)||globalThis.MonjiNameStrokes?.[ch]))sound.inputTick();this.reading?.palette(word,end);},onDraftChange:()=>this.reading?.sync(),
+          archive:this.archive,currentWord:()=>this.word,onCharacter:(word,end)=>this.reading?.palette(word,end),onDraftChange:()=>this.reading?.sync(),
           canStart:()=>this.orientationReady(),
           onOrientationRequired:button=>this.showOrientationPrompt(button),
           startSequence:words=>this.startSequence(words),
@@ -763,7 +764,7 @@
         this.journey?.setTheme(this.trainTheme);
         if(!matchingDraft)this.journey?.prepareArrival();
         try {
-          await preload;
+          await Promise.all([preload,globalThis.MonjiImages?.ready()]);
           if(wordToken!==this.wordLoadToken)return;
           await this.loadChar();
           if(this.loadedIndex===null)throw new Error('おてほんを ひらけなかったよ');
@@ -777,7 +778,7 @@
         } catch(error){
           if(wordToken!==this.wordLoadToken)return;
           this.loading=false;this.loadedIndex=null;this.wordDataReady=false;
-          this.journey?.setDataError(error.character?`「${error.character}」の おてほんが ないよ。せっていで おとなのひとに とうろくしてもらってね。`:'もじの データを よみこめなかったよ。もういちど ためしてね。',()=>this.setWord(this.word,null,true));
+          this.journey?.setDataError(error.assetURL?'がぞうを よみこめなかったよ。もういちど ためしてね。':error.character?`「${error.character}」の おてほんが ないよ。せっていで おとなのひとに とうろくしてもらってね。`:'もじの データを よみこめなかったよ。もういちど ためしてね。',()=>this.setWord(this.word,null,true));
         } finally {
           if(practice===this.practiceId){this.preparingWord=false;this.updateOrientation();this.reading?.onCharacter();}
         }
@@ -1495,7 +1496,7 @@
           suspend();
           const viewer=document.createElement('div');viewer.id='manualViewer';viewer.className='manual-viewer';viewer.setAttribute('role','dialog');viewer.setAttribute('aria-label','操作マニュアル');
           const close=document.createElement('button');close.className='btn';close.textContent='← アプリにもどる';
-          const frame=document.createElement('iframe');frame.title='操作マニュアル';frame.src='manual.html?embedded=1';
+          const frame=document.createElement('iframe');frame.title='操作マニュアル';frame.src='manual.html?embedded=1';frame.addEventListener('load',()=>{try{globalThis.MonjiButtonAudio?.attach(frame.contentDocument);}catch{}});
           const receive=event=>{if(event.source===frame.contentWindow&&event.data==='monji-close-manual')dismiss();};
           const dismiss=()=>{window.removeEventListener('message',receive);viewer.remove();this.resize();this.render();this.updateOrientation();btnOpenManual.focus?.();};
           close.onclick=dismiss;window.addEventListener('message',receive);viewer.append(close,frame);document.body.append(viewer);close.focus?.();
@@ -1926,9 +1927,12 @@
           if(!ch){const gap=document.createElement('span');gap.className='kana-gap';gap.setAttribute('aria-hidden','true');g.append(gap);return;}
           const b=document.createElement('button');b.className='char-card';b.textContent=ch;b.type='button';b.setAttribute('aria-label',((tab==='names'&&globalThis.MonjiNameStrokes?.[ch]?.label)||globalThis.MonjiPrivateFont?.describe(ch)||ch)+'を おだいに いれる');b.onclick=async()=>{if(!style){this.lessonLibrary.appendCharacter(ch);return;}if(b.disabled||this.lessonLibrary.busy)return;b.disabled=true;try{await this.templateStore.ready;let m=this.templateStore.models.find(m=>m.id===style.id);if(!m)m=await this.templateStore.save({...style,char:'',custom:true});this.lessonLibrary.appendCharacter(m.char);if(this.currentCategoryTab==='names')this.populateGrid('names');}catch(error){this.lessonLibrary.say('字形のお手本を追加できませんでした。'+error.message);}finally{b.disabled=false;}};
           if(style){b.dataset.variantId=style.id;b.setAttribute('aria-label',style.label+'を おだいに いれる');}
-          if(tab==='names'){
+          // Native and generated Unicode glyphs use the exact same font stack as
+          // the draft input. Only an unsaved, non-Unicode variant needs a preview.
+          if(tab==='names'&&style){
             const selected=this.templateStore?.models?.find(m=>style?m.id===style.id:m.char===ch&&m.id===this.templateStore.selected[ch]);
-            const paths=selected?globalThis.MonjiTemplates.svg(selected.lines):style?.paths||globalThis.MonjiNameStrokes?.[ch]?.paths;
+            if(selected&&globalThis.MonjiPrivateFont?.isPrivate(selected.char)){b.textContent=selected.char;}
+            const paths=selected?null:style.paths;
             if(paths){const img=document.createElement('img');img.alt='';img.setAttribute('aria-hidden','true');
               img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 109 109"><g fill="none" stroke="#304f3b" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">'+paths.map(d=>'<path d="'+d+'"/>').join('')+'</g></svg>');
               b.classList.add('model-glyph-key');b.append(img);}
